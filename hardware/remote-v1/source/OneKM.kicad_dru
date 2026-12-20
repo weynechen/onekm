@@ -1,0 +1,4 @@
+(version 1)
+(rule "Inner pours to drilled holes"
+  (condition "A.Type == 'Zone' || B.Type == 'Zone'")
+  (constraint hole_clearance (min 0.4mm)))

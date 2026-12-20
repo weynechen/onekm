@@ -46,6 +46,11 @@ def main():
     require(board.GetCopperLayerCount() == 4, "Expected four copper layers")
     expected_pads, expected_tracks, expected_vias = [], [], []
     for fp in board.GetFootprints():
+        models = fp.Models()
+        require(len(models) == 1, fp.GetReference() + " missing or duplicate model")
+        path = models[0].m_Filename
+        require(path.startswith("${KIPRJMOD}/models/") and
+                (source.parent / path.split("/", 1)[1]).is_file(), "Missing STEP " + path)
         for pad in fp.Pads():
             if not pad.GetNumber() and not pad.GetDrillSize().x:
                 continue  # paste apertures
@@ -109,19 +114,35 @@ def main():
     require(sorted(expected_pours) == [(15, "GND", 0.2), (16, "V33", 0.2)],
             "Wrong inner planes or minimum copper widths")
     compare("inner pours (layer, net, width in mm)", expected_pours, pours)
-    sch_refs, sch_fp = {}, {}
+    sch_refs, sch_fp, sch_components = {}, {}, {}
+    page = False
     for h, b in records("sch/OneKM/OneKM.esch2"):
-        if h["type"] == "DOCHEAD" and b["docType"] == "SCH_PAGE":
+        if h["type"] == "DOCHEAD":
+            page = b["docType"] == "SCH_PAGE"
+        if not page:
+            continue
+        if h["type"] == "DOCHEAD":
             schematic = profile["sheets"][b["uuid"]]["schematic_uuid"]
             require(profile["schematics"][schematic]["board"] == board_id, "Schematic not linked")
+        if h["type"] == "COMPONENT":
+            sch_components[h["id"]] = b["attrs"]
         if h["type"] == "ATTR" and b["key"] == "Designator":
             sch_refs[b["parentId"]] = b["value"]
         if h["type"] == "ATTR" and b["key"] == "Footprint":
             sch_fp[b["parentId"]] = b["value"]
     sch_map = {ref: sch_fp[key] for key, ref in sch_refs.items() if key in sch_fp}
+    sch_models = {ref: sch_components[key] for key, ref in sch_refs.items() if key in sch_fp}
+    refs = {c["attrs"]["Unique ID"] for c in comps.values()}
+    require(len(refs) == len(comps) == 39 and refs == set(sch_map), "Incorrect component set")
     for part, comp in comps.items():
         angle = math.radians(comp["angle"])
         ref = comp["attrs"]["Unique ID"]
+        if ref != "J3":  # solder holes for a custom cable
+            for field in ("3D Model", "3D Model Title", "3D Model Transform"):
+                value = comp["attrs"].get(field)
+                require(value and sch_models[ref].get(field) == value, ref + " " + field)
+            transform = list(map(float, comp["attrs"]["3D Model Transform"].split(",")))
+            require(len(transform) == 9 and min(transform[:2]) > 0, ref + " model dimensions")
         require(fp_by_id[part] == sch_map[ref], ref + " footprint mismatch")
         for pad_id, pad in footprints[fp_by_id[part]].items():
             u, v = pad["centerX"], pad["centerY"]
@@ -132,6 +153,7 @@ def main():
             if drill[0] != drill[1]:
                 require(hole["holeType"] == "SLOT" and pad["relativeAngle"] == 90, ref + " slot")
             pads.append((ref, pad["num"], nets.get((part, pad_id), ""), (mil(x), -mil(y)), drill))
+    print("39 local STEP links and 38 EasyEDA component model references checked")
     compare("pads and holes", expected_pads, pads)
     compare("tracks", expected_tracks, tracks)
     compare("vias", expected_vias, vias)

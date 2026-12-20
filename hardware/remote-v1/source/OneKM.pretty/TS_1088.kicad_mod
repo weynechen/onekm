@@ -145,4 +145,5 @@
 		(uuid "4bdeed61-f03d-4e4f-823a-8987c376d6b4")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/models/TS_1088.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

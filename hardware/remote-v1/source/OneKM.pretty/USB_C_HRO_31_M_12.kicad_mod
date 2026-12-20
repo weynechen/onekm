@@ -312,7 +312,7 @@
 		(uuid "a12e4b3d-3dfe-46cc-bd0f-89677ecbcda8")
 	)
 	(embedded_fonts no)
-	(model "${KICAD9_3DMODEL_DIR}/Connector_USB.3dshapes/USB_C_Receptacle_HRO_TYPE-C-31-M-12.step"
+	(model "${KIPRJMOD}/models/USB_C_Receptacle_HRO_TYPE-C-31-M-12.step"
 		(offset
 			(xyz 0 0 0)
 		)
