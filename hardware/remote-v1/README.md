@@ -1,32 +1,45 @@
-# OneKM Remote · Rev A 原理图评审包
+# OneKM Remote · A1 布局布线评审版
 
-[PRD](../../docs/remote/PRD.md) / [设计说明](../../docs/remote/design.md) / [A2 单页原理图](OneKM.pdf) / [BOM](bom.csv)
+[布局与分层图](Layout.pdf) / [原理图](OneKM.pdf) / [物料清单](bom.csv) / [PRD](../../docs/remote/PRD.md) / [设计说明](../../docs/remote/design.md)
 
-## 打开与修改
+![KiCad 裸板顶视图，不含元件和线束](Board.png)
 
-1. 保留整个 [lceda](lceda/) 文件夹。在嘉立创 EDA 专业版 4.1 系列或兼容新版中打开本地工程 [OneKM.eprj3](lceda/OneKM.eprj3)，进入 OneKM 原理图。索引文件不能单独复制，图形与嵌入符号位于 `sch/OneKM/OneKM.esch2`。
-2. 图纸从左至右为 Linux 电源与通信、ESP32 和 Mac USB、HDMI 和电源检测。同名网络在本页内互连。L5、M5、H5 各自独立，V33 为逻辑电源。D4 的 1 脚为阴极。R12 默认焊接，拆除可禁止 Q3 拉低 HPD。
-3. 桌面端打开后重点核对 U3 的 13、14、36、37、41 脚，以及 J1/J2 双面触点。转换器将 41 个未接脚的 × 转为图形线，专业版可能需要重新放置未连接标志。请在专业版重新运行 ERC 并导出网表后再进入封装阶段。
-4. PDF 来自 [KiCad 9 源文件](source/OneKM.kicad_sch)。同时保留项目符号库与 sym-lib-table。修改任一工程后另一份不会自动同步。
+## 打开工程
 
-## 工具与验证
+- 嘉立创 EDA 专业版打开 [lceda/OneKM.eprj3](lceda/OneKM.eprj3)，在 Board1 下进入 PCB1。保留整个 lceda 文件夹。使用 [官方转换器](https://github.com/easyeda/kicad-to-easyeda-eprj3/tree/c9ee416a8cf52bae403d70e8fabe6d6b08e52ddd) 生成后，修正了 USB 座长槽、U3 钢网分窗、背面文字镜像及网络名称，补齐了原理图中的封装引用。未在桌面版打开或运行其原生 DRC。
+- KiCad 9 打开 [source/OneKM.kicad_pro](source/OneKM.kicad_pro)，查看 [PCB](source/OneKM.kicad_pcb) 和原理图。需安装 KiCad 9 标准封装库，保留项目库及库表。本版以 KiCad 为布线源，两种格式不会自动同步。
+- [Layout.pdf](Layout.pdf) 首页给出主要器件和外壳避让位置，后六页分别是四个铜层和双面丝印，统一从顶面看，背面文字为镜像。PDF 仅供查看，机械加工应取源板轮廓。
 
-云机未预装专业版，两个官方桌面下载入口均返回 HTTP 403。依据 [官方 CLI 说明](https://github.com/easyeda/easyeda-client-cli) 区分桌面 CLI 与离线转换器。本次运行的是嘉立创官方 [kicad-to-easyeda-eprj3 1.0.9](https://github.com/easyeda/kicad-to-easyeda-eprj3/tree/c9ee416a8cf52bae403d70e8fabe6d6b08e52ddd)。尚未在桌面客户端打开、保存或执行原生 ERC。
+## 结构与布线
 
-在本目录可用 KiCad CLI 9.0.2 和 Python 3.10+ 复查本次交付。验证器适用于本版未旋转、单引脚单线段的画法。它从 .esch2 的元件、符号引脚坐标、导线和网络属性重建连接，与 KiCad 导出的 XML 网表比对，同时核对 BOM 位号、数值与 Supplier Part。后续重新布线或旋转元件需更新验证器。
+板框 **60 × 35 mm，四角 R3**。KiCad 使用四段圆弧，嘉立创板框为闭合折线近似。板厚暂定 1.6 mm。全部 39 个位号在正面，沿用 Rev A 原理图。以下以板框左上角为原点，向右、向下为正，单位 mm。
+
+|位置|接口与装配|
+|---|---|
+|左边 J2，中心 y = 17.335|Mac USB HID，接短 C-C 数据线。右边 J1，中心 y = 9.00，接 Linux 供电及串口。两座外壳名义突出约 0.75，需用实物复核|
+|上边 U3，中心 x = 25.95|天线端按封装超出板边 6.03，整机深度至少考虑约 41.03 再加外壳余量。天线下方无基板，不要在天线附近放金属或折回线束|
+|下边 J3，y = 32.50|从左到右为 15 SCL、16 SDA、17 GND、18 H5、19 HPD、SH 屏蔽。首孔 x = 42.05，孔距 2.54，成品孔径目标 1.0。左右扎带孔 x = 39.4、57.4，直径 2.2。用护套承力，不要压焊点|
+|下边 SW1 / SW2|RESET 和 BOOT 按钮中心分别为 (22, 29.3)、(32, 29.3)。TS-1088 焊盘间距暂取 4.4，打样前必须对照 C720477 封装图或实物|
+
+顶层走元件及两组 USB 数据，第二层 GND，第三层 V33，底层走其余跨接信号。USB 数据线宽 0.18，两组数据线全程顶层无过孔。普通信号主要用 0.20，Linux 输入电源用 0.36，常规通孔过孔为 0.54 / 0.28，模块中心地焊盘含 0.20 钻孔。三路 5 V 共地，正端不并联。
+
+## 验证与限制
+
+本目录运行以下检查。第二条使用安装了 KiCad 9 pcbnew 模块的系统 Python。
 
 ```sh
 python3 verify.py
-kicad-cli sch export pdf -o review.pdf source/OneKM.kicad_sch
+/usr/bin/python3 verify_layout.py
 ```
 
-本次 KiCad ERC 为 0 错误、0 警告。两侧 148 个已接引脚、26 条网络匹配。自建符号的部分端子为 passive，检查不能证明真实芯片管脚、电气兼容或封装正确。
+- KiCad 9.0.2 原理图 ERC 和 PCB DRC 均为零违规，未连接项和原理图差异均为零。检查未设置 DRC 排除项。
+- 与专业版源码比对了 148 个已接引脚、26 条网络、213 个焊盘和孔位记录、255 段铜线、66 个过孔，以及板框和内层网络。脚本针对本版坐标、层数和布局编写，不执行专业版重新铺铜。
+- [官方格式校验器](https://github.com/easyeda/easyeda-format-skill) 的 `skill_zh-cn/validate-source.js` 分别检查 .esch2 和 .epcb2，均为零错误、零警告。单文件校验中各有一条跨文档引用信息，已通过工程索引核对。原理图的未连接叉号是图形，专业版内仍需确认未连接标志。
+- **投板前**在目标客户端重新铺铜并检查网络与间距，按板厂实际四层叠构复核 USB 差分阻抗和回流，检查过孔盖油、U3 中心焊盘的分窗与吸锡、Type-C 长槽方向、尾线孔径和开关脚距。尚未做真机唤醒或电气实测。无生产文件、烧录镜像或量产结论。
 
-如需从源重新生成未加注的专业版工程，在新的空目录输出。转换完成后需按位号恢复 Supplier、Supplier Part、Manufacturer Part 隐藏属性及标签排版。本次交付已完成这些处理。
+### 封装来源
 
-```sh
-node "$CONVERTER/scripts/convert-kicad.js" convert source fresh-output --project-name OneKM
-```
+[KiCad 官方封装库](https://gitlab.com/kicad/libraries/kicad-footprints) © 2025 KiCad Community，采用 [CC BY-SA 4.0 及 KiCad 库例外](https://www.kicad.org/libraries/license/)。项目库中 S3_WROOM_1 和 USB_C_HRO_31_M_12 分别改自 ESP32-S3-WROOM-1 和 USB_C_Receptacle_HRO_TYPE-C-31-M-12，沿用库许可。前者移除板外丝印和已在板外的禁布区，后者调整外壳脚名及越界丝印。移动 U3 时需重新确认天线禁布范围。另两项是自建的按钮与线束候选封装。
 
 ## 采购与打样门槛
 
@@ -39,6 +52,4 @@ BOM 以 [jlcparts 公开目录](https://github.com/yaqwsx/jlcparts/tree/gh-pages
 |U3|ESP32-S3-WROOM-1-N8R2|C2913204|裸焊盘、天线净空、复位时 USB 状态|
 |U4|AT24C02C-SSHM-T|C6203|先写 EDID 再焊接，WP 硬件写保护|
 |J1/J2|TYPE-C-31-M-12|C165948|按实际焊盘映射合并的 VBUS、GND、外壳触点，验证线缆正反插|
-|J3|定制 HDMI A 公头线束|待定|实测 15–19、屏蔽和出线方向，补线焊盘与固定孔|
-
-当前只有原理图，没有 PCB 和封装绑定。先用开发板和成品虚拟显示器验证睡眠、USB 授权和屏幕共享，再核对数据手册、反灌、VBUS 阈值、Type-C 取电和 ESD。不得直接下单制板。首版未包含可烧录 EDID 文件、固件改动或 Linux 守护进程。
+|J3|定制 HDMI A 公头线束|待定|实测 15–19、屏蔽和出线方向，复核焊盘与固定孔|
