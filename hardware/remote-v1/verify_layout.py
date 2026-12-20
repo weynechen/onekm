@@ -40,7 +40,7 @@ def compare(label, src, dst):
 
 def main():
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["kicad-cli", "pcb", "drc", "--schematic-parity",
+        subprocess.run(["kicad-cli", "pcb", "drc", "--schematic-parity", "--all-track-errors",
                         "--exit-code-violations", "-o", f"{tmp}/drc", source], check=True)
     board = pcb.LoadBoard(str(source))
     require(board.GetCopperLayerCount() == 4, "Expected four copper layers")
@@ -92,7 +92,7 @@ def main():
             tracks.append((b["netName"], b["layerId"], (mil(b["startX"]), -mil(b["startY"])),
                            (mil(b["endX"]), -mil(b["endY"])), round(mil(b["width"]) * 1e6)))
         elif kind == "POUR":
-            pours.append((b["layerId"], b["netName"]))
+            pours.append((b["layerId"], b["netName"], mil(b["width"])))
         elif kind == "POLY" and b["layerId"] == 11:
             outline.append([v * 0.0254 for v in b["path"] if isinstance(v, (int, float))])
     require(len(outline) == 1, "Expected one board contour")
@@ -101,7 +101,14 @@ def main():
     for x, y in zip(xs, ys):
         radius = math.hypot(max(103-x, x-157, 0), max(-112-y, y+83, 0))
         require(abs(radius-3) < .01, "Unexpected R3 perimeter")
-    require(sorted(pours) == [(15, "GND"), (16, "V33")], "Wrong inner planes")
+    # EasyEDA POUR.width is in mil. A bare KiCad millimetre value is 39.37x too small.
+    layers = {pcb.In1_Cu: 15, pcb.In2_Cu: 16}
+    expected_pours = [(layers[z.GetLayer()], z.GetNetname().lstrip("/"),
+                       round(pcb.ToMM(z.GetMinThickness()), 4)) for z in board.Zones()
+                      if not z.GetIsRuleArea()]
+    require(sorted(expected_pours) == [(15, "GND", 0.2), (16, "V33", 0.2)],
+            "Wrong inner planes or minimum copper widths")
+    compare("inner pours (layer, net, width in mm)", expected_pours, pours)
     sch_refs, sch_fp = {}, {}
     for h, b in records("sch/OneKM/OneKM.esch2"):
         if h["type"] == "DOCHEAD" and b["docType"] == "SCH_PAGE":
