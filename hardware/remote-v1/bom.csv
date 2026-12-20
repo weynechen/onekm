@@ -1,0 +1,21 @@
+﻿位号,数量,规格,封装候选,制造商型号,立创编号,目录数据手册链接,商城检索
+J1 J2,2,TYPE-C-31-M-12,USB-C 16P,TYPE-C-31-M-12,C165948,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8550723676069908480,https://so.szlcsc.com/global.html?k=C165948
+R1 R2 R5 R6,4,5k1,0603,0603WAF5101T5E,C23186,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8579706277024620544,https://so.szlcsc.com/global.html?k=C23186
+D1 D2 D3,3,USBLC6-2SC6,SOT-23-6,USBLC6-2SC6,C7519,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8579714554416455680,https://so.szlcsc.com/global.html?k=C7519
+U1,1,AP2112K-3.3TRG1,SOT-23-5,AP2112K-3.3TRG1,C51118,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588881290191360000,https://so.szlcsc.com/global.html?k=C51118
+C1 C2 C7,3,1u,0603,CL10A105KB8NNNC,C15849,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8556213788459761664,https://so.szlcsc.com/global.html?k=C15849
+C3,1,10u,0603,CL10A106KP8NNNC,C19702,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8579707107920437248,https://so.szlcsc.com/global.html?k=C19702
+C4 C5 C6 C8,4,100n,0603,CC0603KRX7R9BB104,C14663,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8667086713681608704,https://so.szlcsc.com/global.html?k=C14663
+U2,1,CH340C,SOP-16,CH340C,C84681,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8618867616534847488,https://so.szlcsc.com/global.html?k=C84681
+U3,1,ESP32-S3-WROOM-1-N8R2,WROOM-1,ESP32-S3-WROOM-1-N8R2,C2913204,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8589042002286039040,https://so.szlcsc.com/global.html?k=C2913204
+R3 R4 R11 R13,4,10k,0603,0603WAF1002T5E,C25804,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8579706381320323072,https://so.szlcsc.com/global.html?k=C25804
+SW1,1,RESET,SMD 2P,TS-1088-AR02016,C720477,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588886944068096000,https://so.szlcsc.com/global.html?k=C720477
+SW2,1,BOOT,SMD 2P,TS-1088-AR02016,C720477,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588886944068096000,https://so.szlcsc.com/global.html?k=C720477
+R7 R8,2,22R,0603,0603WAF220JT5E,C23345,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8579706330933874688,https://so.szlcsc.com/global.html?k=C23345
+J3,1,HDMI-A-TAIL,Wire pads,定制尾线,,,
+D4,1,ESD5Z5.0T1G,SOD-523,ESD5Z5.0T1G,C82044,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8586179500236787712,https://so.szlcsc.com/global.html?k=C82044
+U4,1,AT24C02C-SSHM-T,SOIC-8,AT24C02C-SSHM-T,C6203,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8579712271117049856,https://so.szlcsc.com/global.html?k=C6203
+R9,1,1k,0603,0603WAF1001T5E,C21190,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8579706098733010944,https://so.szlcsc.com/global.html?k=C21190
+R10 R14 R15,3,100k,0603,0603WAF1003T5E,C25803,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8579706350726930432,https://so.szlcsc.com/global.html?k=C25803
+R12,1,0R,0603,0603WAF0000T5E,C21189,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8756450222375747584,https://so.szlcsc.com/global.html?k=C21189
+Q3 Q1 Q2,3,AO3400A,SOT-23,AO3400A,C20917,https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8550723985357750272,https://so.szlcsc.com/global.html?k=C20917
